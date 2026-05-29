@@ -14,6 +14,9 @@ class CommentListTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Comment.objects.count(), 1)
         self.assertEqual(response.data['content'], 'Great post!')
+        self.assertIn('id', response.data)
+        self.assertIsNotNone(response.data['id'])
+        self.assertIn('created_at', response.data)
 
     def test_list_comments_scoped_to_blog(self):
         other_blog = Blog.objects.create(title='Other', content='...', author=self.user)
@@ -55,6 +58,8 @@ class CommentDetailTests(APITestCase):
         response = self.client.put(f'/api/comments/{self.comment.id}/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['content'], 'Updated!')
+        self.comment.refresh_from_db()
+        self.assertEqual(self.comment.content, 'Updated!')
 
     def test_delete_comment(self):
         response = self.client.delete(f'/api/comments/{self.comment.id}/')
