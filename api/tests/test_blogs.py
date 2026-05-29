@@ -13,6 +13,9 @@ class BlogListTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Blog.objects.count(), 1)
         self.assertEqual(response.data['title'], 'My Post')
+        self.assertIn('id', response.data)
+        self.assertIn('created_at', response.data)
+        self.assertIn('updated_at', response.data)
 
     def test_list_blogs(self):
         Blog.objects.create(title='Post 1', content='...', author=self.user)
@@ -46,6 +49,9 @@ class BlogDetailTests(APITestCase):
         response = self.client.put(f'/api/blogs/{self.blog.id}/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['title'], 'Updated')
+        self.blog.refresh_from_db()
+        self.assertEqual(self.blog.title, 'Updated')
+        self.assertEqual(self.blog.content, 'New content')
 
     def test_delete_blog(self):
         response = self.client.delete(f'/api/blogs/{self.blog.id}/')
