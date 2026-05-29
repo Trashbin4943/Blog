@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from django.test import TestCase
 from api.models import User, Blog, Comment
 
@@ -11,7 +12,7 @@ class UserModelTest(TestCase):
 
     def test_username_is_unique(self):
         User.objects.create(username='alice', email='alice@example.com')
-        with self.assertRaises(Exception):
+        with self.assertRaises(IntegrityError):
             User.objects.create(username='alice', email='other@example.com')
 
 
