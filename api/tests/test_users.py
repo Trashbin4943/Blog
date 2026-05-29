@@ -10,6 +10,9 @@ class UserListTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(User.objects.count(), 1)
         self.assertEqual(response.data['username'], 'alice')
+        self.assertIn('id', response.data)
+        self.assertIsNotNone(response.data['id'])
+        self.assertIn('created_at', response.data)
 
     def test_list_users(self):
         User.objects.create(username='alice', email='alice@example.com')
@@ -41,6 +44,8 @@ class UserDetailTests(APITestCase):
         response = self.client.put(f'/api/users/{self.user.id}/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['username'], 'alice_updated')
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, 'alice_updated')
 
     def test_delete_user(self):
         response = self.client.delete(f'/api/users/{self.user.id}/')
