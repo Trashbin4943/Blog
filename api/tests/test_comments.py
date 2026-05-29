@@ -54,12 +54,13 @@ class CommentDetailTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_update_comment(self):
-        data = {'content': 'Updated!', 'author': self.user.id, 'blog': self.blog.id}
+        data = {'content': 'Updated!', 'author': self.user.id}  # removed 'blog'
         response = self.client.put(f'/api/comments/{self.comment.id}/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['content'], 'Updated!')
         self.comment.refresh_from_db()
         self.assertEqual(self.comment.content, 'Updated!')
+        self.assertEqual(self.comment.blog, self.blog)  # blog unchanged
 
     def test_delete_comment(self):
         response = self.client.delete(f'/api/comments/{self.comment.id}/')

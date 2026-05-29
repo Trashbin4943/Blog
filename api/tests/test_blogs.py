@@ -53,6 +53,16 @@ class BlogDetailTests(APITestCase):
         self.assertEqual(self.blog.title, 'Updated')
         self.assertEqual(self.blog.content, 'New content')
 
+    def test_update_changes_updated_at(self):
+        import time
+        time.sleep(0.01)  # ensure timestamps differ
+        original_updated_at = self.blog.updated_at
+        data = {'title': 'Changed', 'content': 'Changed content', 'author': self.user.id}
+        response = self.client.put(f'/api/blogs/{self.blog.id}/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.blog.refresh_from_db()
+        self.assertGreater(self.blog.updated_at, original_updated_at)
+
     def test_delete_blog(self):
         response = self.client.delete(f'/api/blogs/{self.blog.id}/')
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
